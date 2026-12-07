@@ -158,7 +158,8 @@ nd_gras_check_reachable <- function(source, margins, targets) {
         paste0("[", paste(location, collapse = ", "), "]")
       })
       cli::cli_abort(c(
-        "Target{?s} {locations} of constraint {index} cannot be reached.",
+        "Some targets of constraint {index} cannot be reached.",
+        x = "Unreachable location{?s}: {locations}.",
         i = "The source has no value of the same sign as the target there."
       ))
     }
