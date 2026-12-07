@@ -104,4 +104,31 @@ describe("nd_gras()", {
     )
     expect_equal(result_nd_gras$target, result_mipfp$x.hat)
   })
+
+  it("errors when a target has no source value of the same sign", {
+    source <- matrix(c(1, -1, 1, -1), 2, 2)
+
+    expect_snapshot(error = TRUE, {
+      nd_gras(
+        source = source,
+        constraints = list(
+          nd_gras_constraint(1, c(3, 1)),
+          nd_gras_constraint(2, c(2, 2))
+        )
+      )
+    })
+  })
+
+  it("warns when it does not converge", {
+    expect_snapshot({
+      result <- nd_gras(
+        source = source,
+        constraints = list(
+          nd_gras_constraint(margin1, target1),
+          nd_gras_constraint(margin2, target2)
+        ),
+        max_iterations = 1
+      )
+    })
+  })
 })
