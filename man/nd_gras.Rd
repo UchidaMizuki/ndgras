@@ -38,3 +38,10 @@ A list containing the following components:
 \description{
 N-dimensional Generalized RAS (nD-GRAS) method
 }
+\details{
+Before iterating, \code{nd_gras()} checks that every non-zero target can be
+reached, i.e. that its slice of the source has a value of the same sign,
+and signals an error otherwise. This is a necessary condition for
+convergence, not a sufficient one. If the multipliers do not converge
+within \code{max_iterations}, \code{nd_gras()} warns and returns the last result.
+}

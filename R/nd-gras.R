@@ -7,6 +7,13 @@
 #' @param max_iterations An integer indicating the maximum number of iterations. Default is `1000`.
 #' @param verbose A logical value indicating whether to print progress messages. Default is `FALSE`.
 #'
+#' @details
+#' Before iterating, `nd_gras()` checks that every non-zero target can be
+#' reached, i.e. that its slice of the source has a value of the same sign,
+#' and signals an error otherwise. This is a necessary condition for
+#' convergence, not a sufficient one. If the multipliers do not converge
+#' within `max_iterations`, `nd_gras()` warns and returns the last result.
+#'
 #' @return A list containing the following components:
 #'   \item{target}{The adjusted n-dimensional array.}
 #'   \item{margins}{A list of margins used in the constraints.}
@@ -44,6 +51,11 @@ nd_gras <- function(
   })
 
   source <- nd_gras_initialize_source(
+    source = source,
+    margins = margins,
+    targets = targets
+  )
+  nd_gras_check_reachable(
     source = source,
     margins = margins,
     targets = targets
@@ -96,6 +108,12 @@ nd_gras <- function(
     }
   }
 
+  if (!converged) {
+    cli::cli_warn(
+      "{.fn nd_gras} did not converge within {max_iterations} iteration{?s}."
+    )
+  }
+
   target <- nd_gras_target(
     source_positive = source_positive,
     source_negative = source_negative,
@@ -122,6 +140,38 @@ nd_gras_initialize_source <- function(source, margins, targets) {
     multipliers = multipliers,
     type = "positive"
   )
+}
+
+# GRAS keeps the sign of each cell, so a positive (negative) target can only be
+# reached if its slice of the source has a positive (negative) value.
+nd_gras_check_reachable <- function(
+  source,
+  margins,
+  targets,
+  call = parent.frame()
+) {
+  for (index in seq_along(margins)) {
+    target <- targets[[index]]
+    has_positive <- apply(source > 0, margins[[index]], any)
+    has_negative <- apply(source < 0, margins[[index]], any)
+    is_unreachable <- !is.na(target) &
+      ((target > 0 & !has_positive) | (target < 0 & !has_negative))
+
+    if (any(is_unreachable)) {
+      locations <- which(is_unreachable, arr.ind = TRUE)
+      locations <- apply(locations, 1, \(location) {
+        paste0("[", paste(location, collapse = ", "), "]")
+      })
+      cli::cli_abort(
+        c(
+          "Some targets of constraint {index} cannot be reached.",
+          x = "Unreachable location{?s}: {locations}.",
+          i = "The source has no value of the same sign as the target there."
+        ),
+        call = call
+      )
+    }
+  }
 }
 
 nd_gras_scale <- function(
