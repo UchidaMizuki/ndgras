@@ -144,7 +144,12 @@ nd_gras_initialize_source <- function(source, margins, targets) {
 
 # GRAS keeps the sign of each cell, so a positive (negative) target can only be
 # reached if its slice of the source has a positive (negative) value.
-nd_gras_check_reachable <- function(source, margins, targets) {
+nd_gras_check_reachable <- function(
+  source,
+  margins,
+  targets,
+  call = parent.frame()
+) {
   for (index in seq_along(margins)) {
     target <- targets[[index]]
     has_positive <- apply(source > 0, margins[[index]], any)
@@ -157,11 +162,14 @@ nd_gras_check_reachable <- function(source, margins, targets) {
       locations <- apply(locations, 1, \(location) {
         paste0("[", paste(location, collapse = ", "), "]")
       })
-      cli::cli_abort(c(
-        "Some targets of constraint {index} cannot be reached.",
-        x = "Unreachable location{?s}: {locations}.",
-        i = "The source has no value of the same sign as the target there."
-      ))
+      cli::cli_abort(
+        c(
+          "Some targets of constraint {index} cannot be reached.",
+          x = "Unreachable location{?s}: {locations}.",
+          i = "The source has no value of the same sign as the target there."
+        ),
+        call = call
+      )
     }
   }
 }

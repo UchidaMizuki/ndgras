@@ -4,7 +4,7 @@
       nd_gras(source = source, constraints = list(nd_gras_constraint(1, c(3, 1)),
       nd_gras_constraint(2, c(2, 2))))
     Condition
-      Error in `nd_gras_check_reachable()`:
+      Error in `nd_gras()`:
       ! Some targets of constraint 1 cannot be reached.
       x Unreachable location: [2].
       i The source has no value of the same sign as the target there.
